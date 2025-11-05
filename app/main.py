@@ -1,19 +1,19 @@
 import asyncio
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from .binance_listener import start_binance_listener
 from .broadcaster import create_broadcaster
 from .cache import cache_price, fetch_cached_price
 from .config import init_redis, close_redis, get_redis, MAX_WS_CONNECTIONS
 
-app = FastAPI(title="Crypto Price WebSocket")
 register, unregister, broadcast, get_active_count = create_broadcaster()
 queue = asyncio.Queue(maxsize=100)
 symbols = ["btcusdt", "ethusdt", "bnbusdt"]
 
-@app.on_event("startup")
-async def startup():
-    print("App starting...")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("App starting...")
     await init_redis()
 
     async def consume_queue():
@@ -26,14 +26,21 @@ async def startup():
             except Exception as e:
                 print("Error in consume_queue:", e)
 
-    asyncio.create_task(start_binance_listener(symbols, queue))
-    asyncio.create_task(consume_queue())
+    tasks = [
+        asyncio.create_task(start_binance_listener(symbols, queue)),
+        asyncio.create_task(consume_queue()),
+    ]
     print("Background tasks started.")
+    try:
+        yield
+    finally:
+        for t in tasks:
+            t.cancel()
+        await close_redis()
+        print("App shutting down.")
 
-@app.on_event("shutdown")
-async def shutdown():
-    await close_redis()
-    print("App shutting down.")
+
+app = FastAPI(title="Crypto Price WebSocket", lifespan=lifespan)
 
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
