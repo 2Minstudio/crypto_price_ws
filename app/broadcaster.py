@@ -2,20 +2,26 @@ from fastapi import WebSocket
 
 
 def create_broadcaster():
-    active_clients = set()
+    active_clients = {}
 
-    async def register(ws: WebSocket):
+    async def register(ws: WebSocket, subscriptions=None):
         await ws.accept()
-        active_clients.add(ws)
+        if subscriptions is None:
+            active_clients[ws] = None
+        else:
+            active_clients[ws] = {s.lower() for s in subscriptions if s}
 
     async def unregister(ws: WebSocket):
-        active_clients.remove(ws)
+        if ws in active_clients:
+            del active_clients[ws]
 
     async def broadcast(message: dict):
+        symbol = (message.get("symbol") or "").lower()
         disconnected = []
-        for ws in active_clients:
+        for ws, subs in list(active_clients.items()):
             try:
-                await ws.send_json(message)
+                if subs is None or symbol in subs:
+                    await ws.send_json(message)
             except Exception:
                 disconnected.append(ws)
         for ws in disconnected:
