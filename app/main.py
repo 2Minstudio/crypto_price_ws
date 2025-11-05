@@ -17,7 +17,6 @@ async def startup():
     await init_redis()
 
     async def consume_queue():
-        redis = await get_redis()
         while True:
             msg = await queue.get()
             try:
