@@ -1,11 +1,7 @@
 import os
-import aioredis
-
+import redis.asyncio as redis
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
 
-
 async def get_redis():
-    return await aioredis.from_url(REDIS_URL, decode_responses=True)
-
-
+    return redis.from_url(REDIS_URL, decode_responses=True)
