@@ -2,6 +2,8 @@ import os
 import redis.asyncio as redis
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+BINANCE_WS_BASE = os.getenv("BINANCE_WS_BASE", "wss://stream.binance.com:9443")
+MAX_WS_CONNECTIONS = int(os.getenv("MAX_WS_CONNECTIONS", "2"))
 
 # Global Redis client
 _redis_client: redis.Redis | None = None

@@ -3,10 +3,10 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from .binance_listener import start_binance_listener
 from .broadcaster import create_broadcaster
 from .cache import cache_price, fetch_cached_price
-from .config import init_redis, close_redis, get_redis
+from .config import init_redis, close_redis, get_redis, MAX_WS_CONNECTIONS
 
 app = FastAPI(title="Crypto Price WebSocket")
-register, unregister, broadcast = create_broadcaster()
+register, unregister, broadcast, get_active_count = create_broadcaster()
 queue = asyncio.Queue(maxsize=100)
 symbols = ["btcusdt", "ethusdt", "bnbusdt"]
 
@@ -38,6 +38,9 @@ async def shutdown():
 
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
+    if get_active_count() >= MAX_WS_CONNECTIONS:
+        await ws.close(code=1008)
+        return
     params = ws.query_params
     try:
         pairs = params.getlist("pair")

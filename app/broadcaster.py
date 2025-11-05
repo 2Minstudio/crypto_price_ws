@@ -27,6 +27,9 @@ def create_broadcaster():
         for ws in disconnected:
             await unregister(ws)
 
-    return register, unregister, broadcast
+    def get_active_count() -> int:
+        return len(active_clients)
+
+    return register, unregister, broadcast, get_active_count
 
 
