@@ -42,6 +42,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Crypto Price WebSocket", lifespan=lifespan)
 
+@app.get("/")
+async def root():
+    return {"status": "alive"}
+
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
     if get_active_count() >= MAX_WS_CONNECTIONS:

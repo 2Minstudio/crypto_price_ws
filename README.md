@@ -5,7 +5,17 @@ FastAPI service that streams live crypto prices over WebSocket and exposes a RES
 ## Run locally
 
 ```bash
+# from repo root or this folder
+cd crypto_price_ws
+
+# create and activate venv
+python3 -m venv .venv
+source .venv/bin/activate
+
+# install deps
 pip install -r requirements.txt
+
+# run server
 uvicorn app.main:app --reload
 ```
 
@@ -32,10 +42,21 @@ docker compose up --build
 
 ## WebSocket usage
 - Endpoint: `ws://localhost:8000/ws`
-- Subscribe to specific pairs using repeated query params (only format supported):
+- Subscribe to specific pairs using repeated query params:
   - `ws://localhost:8000/ws?pair=btcusdt&pair=ethusdt`
 - If no `pair` is provided, you will receive all supported pairs.
 - Currently supported pairs (default): `btcusdt`, `ethusdt`, `bnbusdt`
+
+Examples (both local and deployed):
+```text
+# Local
+ws://localhost:8000/ws
+ws://localhost:8000/ws?pair=btcusdt&pair=ethusdt
+
+# Deployed
+wss://crypto-price-ws.onrender.com/ws
+wss://crypto-price-ws.onrender.com/ws?pair=btcusdt&pair=ethusdt
+```
 
 Example message:
 ```json
@@ -47,7 +68,7 @@ Connection limits:
 
 ## Env
 - `REDIS_URL` (default: `redis://localhost:6379`, in compose uses `redis://redis:6379`)
-- `BINANCE_WS_BASE` (default: `wss://stream.binance.com:9443`)
+- `BINANCE_WS_BASE` (default: `wss://stream.binance.us:9443`)
 - `MAX_WS_CONNECTIONS` (default: `2`)
 
 ## REST API
@@ -55,10 +76,15 @@ Connection limits:
   - Returns the latest cached price for `symbol`.
   - Error `400` if the pair is unsupported.
 
-Examples:
+Examples (both local and deployed):
 ```bash
+# Local
 curl http://localhost:8000/price/btcusdt
 curl http://localhost:8000/price/ethusdt
+
+# Deployed
+curl https://crypto-price-ws.onrender.com/price/btcusdt
+curl https://crypto-price-ws.onrender.com/price/ethusdt
 ```
 
 ## Run tests
