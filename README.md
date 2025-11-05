@@ -103,4 +103,15 @@ python3 -m pip install -r requirements.txt
 python3 -m pytest -q
 ```
 
+## Ideas to improve/optimize
+
+- Redis Pub/Sub for fanout:
+  - Use Redis pub/sub (or Redis Streams) to decouple producer, cache, and broadcaster. One task ingests Binance and publishes, multiple app instances subscribe and broadcast.
+- Broadcast subscribers abstraction:
+  - Track per-symbol subscribers and only push matching messages. Use a dict of symbol -> set[WebSocket] to avoid scanning all connections.
+- Resilience:
+  - Auto-reconnect Binance with jittered backoff, validate payloads, guard against partial data.
+- Horizontal scaling:
+  - Run multiple app replicas behind a load balancer, share state via Redis (pub/sub) so all nodes broadcast consistently.
+
 
