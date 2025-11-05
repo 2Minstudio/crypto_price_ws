@@ -3,6 +3,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from .binance_listener import start_binance_listener
 from .broadcaster import create_broadcaster
 from .cache import cache_price, fetch_cached_price
+from .config import init_redis, close_redis
 
 
 app = FastAPI(title="Crypto Price WebSocket")
@@ -13,6 +14,7 @@ symbols = ["btcusdt", "ethusdt"]
 
 @app.on_event("startup")
 async def startup():
+    await init_redis()
     async def consume_queue():
         while True:
             msg = await queue.get()
@@ -21,6 +23,11 @@ async def startup():
 
     asyncio.create_task(start_binance_listener(symbols, queue))
     asyncio.create_task(consume_queue())
+
+
+@app.on_event("shutdown")
+async def shutdown():
+    await close_redis()
 
 
 @app.websocket("/ws")
