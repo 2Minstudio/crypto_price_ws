@@ -3,7 +3,7 @@ from datetime import datetime
 
 
 async def start_binance_listener(symbols, queue):
-    url = f"wss://stream.binance.com:9443/stream?streams={'/'.join([f'{s}@ticker' for s in symbols])}"
+    url = f"wss://stream.binance.us:9443/stream?streams={'/'.join([f'{s}@ticker' for s in symbols])}"
     async with aiohttp.ClientSession() as session:
         async with session.ws_connect(url) as ws:
             async for msg in ws:
