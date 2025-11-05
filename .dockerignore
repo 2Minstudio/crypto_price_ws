@@ -1,0 +1,38 @@
+# VCS
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Node
+node_modules/
+
+# Build / Dist
+build/
+dist/
+*.egg-info/
+
+# Docker
+.dockerignore
+
+# Editors/OS
+.DS_Store
+.vscode/
+.idea/
+
+# Local config
+.env
+.env.*
+*.log
+
